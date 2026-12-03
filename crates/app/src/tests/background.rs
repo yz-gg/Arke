@@ -51,7 +51,9 @@ fn background_covers_the_window_and_switches_scope_live(cx: &mut TestAppContext)
     for viewport in [size(px(1280.), px(800.)), size(px(1000.), px(650.))] {
         cx.simulate_resize(viewport);
         cx.run_until_parked();
-        let background = cx.debug_bounds("window-backdrop").expect("window background");
+        let background = cx
+            .debug_bounds("window-backdrop")
+            .expect("window background");
         assert_eq!(background.origin, point(px(0.), px(0.)));
         assert_eq!(background.size, viewport);
         assert!(cx.debug_bounds("list-backdrop").is_none());
