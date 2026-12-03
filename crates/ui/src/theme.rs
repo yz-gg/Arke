@@ -73,13 +73,30 @@ pub fn ui_font_at(weight: FontWeight) -> gpui::Font {
     }
 }
 
-/// Background image under the list and its opacity (0-1).
+/// Background image and its opacity (0-1).
 static BACKDROP: parking_lot::RwLock<Option<(std::path::PathBuf, f32)>> =
     parking_lot::RwLock::new(None);
 
-/// The background image under the list and its opacity (0-1), if one is set.
+/// Whether the background image covers the workspace rather than each list.
+static BACKDROP_WINDOW: AtomicBool = AtomicBool::new(true);
+
+/// The background image and its opacity (0-1), if one is set.
 pub fn backdrop() -> Option<(std::path::PathBuf, f32)> {
     BACKDROP.read().clone()
+}
+
+/// Sets whether the background image covers the workspace. Returns whether it changed.
+pub fn set_backdrop_window(on: bool) -> bool {
+    let changed = BACKDROP_WINDOW.swap(on, Ordering::Relaxed) != on;
+    if changed {
+        LOOK.fetch_add(1, Ordering::Relaxed);
+    }
+    changed
+}
+
+/// Whether the workspace has a full-window image behind its contents.
+pub fn window_backdrop() -> bool {
+    BACKDROP_WINDOW.load(Ordering::Relaxed) && BACKDROP.read().is_some()
 }
 
 /// Sets the background image (`None` for none). Returns whether it changed.
@@ -1278,6 +1295,17 @@ pub fn paper() -> Rgba {
         base,
         over_material(PAPER_OVER_MICA[usize::from(is_dark())], ACRYLIC_PAPER_COVER),
     )
+}
+
+/// Paper in the main workspace: a light wash over its image, otherwise the usual paper.
+/// Keep separate windows and floating surfaces on their own opaque or material background.
+pub fn workspace_paper() -> Rgba {
+    let paper = paper();
+    if window_backdrop() {
+        alpha(paper, 0.15)
+    } else {
+        paper
+    }
 }
 
 /// Selected items in navigation-style lists (sidebar, recycle bin rows, settings pages): a

@@ -1203,7 +1203,7 @@ impl Render for SettingsPanel {
                     .mr(theme::paper_gap())
                     .mb(theme::paper_gap())
                     .rounded(theme::r_paper())
-                    .bg(theme::paper())
+                    .bg(theme::workspace_paper())
                     .shadow(theme::elev_2())
                     .overflow_hidden()
                     .child(

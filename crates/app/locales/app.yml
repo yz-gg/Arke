@@ -1533,13 +1533,21 @@ settings.background:
   pt-BR: Imagem de plano de fundo
   ja: 背景画像
 settings.background_desc:
-  en: "Shown behind the file list"
-  zh-TW: "顯示在檔案清單後面"
-  zh-CN: "显示在文件列表后面"
-  de: Wird hinter der Dateiliste angezeigt
-  es: Se muestra detrás de la lista de archivos
-  pt-BR: Exibida atrás da lista de arquivos
-  ja: ファイル一覧の背面に表示
+  en: "Shown behind the window or just the file list"
+  zh-TW: "顯示在整個視窗或僅檔案清單後面"
+  zh-CN: "显示在整个窗口或仅文件列表后面"
+  de: Wird hinter dem Fenster oder nur der Dateiliste angezeigt
+  es: Se muestra detrás de la ventana o solo de la lista de archivos
+  pt-BR: Exibida atrás da janela ou apenas da lista de arquivos
+  ja: ウィンドウ全体またはファイル一覧の背面に表示
+settings.background_full_window:
+  en: "Extend the background image across the whole window"
+  zh-TW: "背景圖片鋪滿整個視窗"
+  zh-CN: "背景图铺满整个窗口"
+  de: Hintergrundbild über das gesamte Fenster ausdehnen
+  es: Extender la imagen de fondo a toda la ventana
+  pt-BR: Estender a imagem de fundo por toda a janela
+  ja: 背景画像をウィンドウ全体に表示
 settings.background_none:
   en: None
   zh-TW: 無

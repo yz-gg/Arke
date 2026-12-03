@@ -30,6 +30,7 @@ use crate::workspace::{CloseTab, NewTab, Workspace};
 
 mod a11y_tree;
 mod archive_password;
+mod background;
 mod blank_disc;
 mod check_over_thumbnail;
 mod click_parity;

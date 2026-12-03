@@ -283,7 +283,7 @@ impl Render for Explorer {
                     .mr(self.paper_margin_right())
                     .mb(theme::paper_gap())
                     .rounded(theme::r_paper())
-                    .bg(theme::paper())
+                    .bg(theme::workspace_paper())
                     .shadow(theme::elev_2())
                     .children(backdrop_layer())
                     .child(self.render_pane_row(window, cx))
@@ -554,7 +554,7 @@ impl Explorer {
                 .size_full()
                 .flex()
                 .rounded(theme::r_paper())
-                .bg(theme::paper())
+                .bg(theme::workspace_paper())
                 .shadow(theme::elev_2())
                 .children(contents)
                 .child(self.preview_resize_handle(true, cx))
@@ -596,9 +596,14 @@ impl Explorer {
 /// Background image covering the list paper, drawn underneath (gpui reads and decodes it in the
 /// background). None if unset.
 fn backdrop_layer() -> Option<impl IntoElement> {
+    // A full-window image is painted once by the workspace, outside every pane.
+    if theme::window_backdrop() {
+        return None;
+    }
     let (path, opacity) = theme::backdrop()?;
     Some(
         div()
+            .debug_selector(|| "list-backdrop".to_owned())
             .absolute()
             .top_0()
             .left_0()

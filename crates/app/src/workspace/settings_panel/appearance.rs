@@ -609,11 +609,11 @@ fn background_summary(s: &Settings, page: &SettingsPanel) -> AnyElement {
 }
 
 /// Background image: thumbnail of the chosen file with Browse and Clear (or paste a path and
-/// press Enter), then opacity with a live preview of the file list paper. Can also be set from an
-/// image's context menu.
+/// press Enter), its scope, then opacity with a live preview. Can also be set from an image's
+/// context menu.
 #[expect(
     clippy::too_many_lines,
-    reason = "The card's two parts (choosing the image, then how strongly it shows) are kept together"
+    reason = "The image, scope and strength stay together with their live preview"
 )]
 fn background_body(
     s: &Settings,
@@ -715,7 +715,7 @@ fn background_body(
                 ),
         );
     let opacity = s.background_opacity.min(100);
-    // Live preview: the file list paper with the image at this opacity under a few rows.
+    // Live preview: the same base and image strength as the workspace or the list paper.
     let preview = {
         let line = |width: f32, color: gpui::Rgba| {
             div()
@@ -751,7 +751,11 @@ fn background_body(
         div()
             .size_full()
             .relative()
-            .bg(theme::surface())
+            .bg(if s.background_full_window {
+                theme::frame_solid()
+            } else {
+                theme::paper()
+            })
             .children(image.map(|image| {
                 div()
                     .absolute()
@@ -775,6 +779,7 @@ fn background_body(
                     .flex()
                     .flex_col()
                     .gap(theme::s_4())
+                    .when(s.background_full_window, |d| d.bg(theme::workspace_paper()))
                     .child(row(false, 70.))
                     .child(row(true, 52.))
                     .child(row(false, 84.))
@@ -822,6 +827,12 @@ fn background_body(
         .gap(theme::s_16())
         .child(chooser)
         .child(div().h(px(1.)).bg(theme::line()))
+        .child(sub_row(
+            t!("settings.background_full_window"),
+            switch("background-full-window", s.background_full_window, |st| {
+                st.background_full_window = !st.background_full_window;
+            }),
+        ))
         .child(strength)
         .into_any_element()
 }

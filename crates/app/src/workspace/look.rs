@@ -1,7 +1,7 @@
 //! The window's look: light or dark, accent, tint, material and the other appearance settings,
 //! applied from settings and the system.
 
-use gpui::{App, Context, Window, WindowAppearance};
+use gpui::{App, Context, IntoElement, Window, WindowAppearance, div, prelude::*};
 
 use super::Workspace;
 use crate::explorer::Explorer;
@@ -46,12 +46,9 @@ pub(crate) fn apply_theme(window: &mut Window, cx: &mut App) {
     theme::set_scale(look.ui_scale);
     theme::set_sidebar_base(look.sidebar_width);
     theme::set_density(look.density);
-    theme::set_backdrop(look.background_image.clone().map(|path| {
-        (
-            path,
-            f32::from(look.background_opacity.clamp(5, 100)) / 100.,
-        )
-    }));
+    theme::set_backdrop_window(look.background_full_window);
+    let opacity = f32::from(look.background_opacity.min(100)) / 100.;
+    theme::set_backdrop(look.background_image.clone().map(|path| (path, opacity)));
     // Material follows the setting; machines without Mica always get solid (Acrylic included).
     theme::set_mica(look.material != crate::settings::Material::Solid);
     theme::set_acrylic(look.material == crate::settings::Material::Acrylic);
@@ -83,6 +80,29 @@ pub(crate) fn apply_theme(window: &mut Window, cx: &mut App) {
     {
         crate::platform::sys::set_dark_frame(hwnd, dark);
     }
+}
+
+/// One image in workspace coordinates, so split panes and the frame share the same crop.
+/// The solid base keeps Mica or Acrylic from changing its opacity and the text contrast.
+pub(super) fn backdrop_layer() -> Option<impl IntoElement> {
+    if !theme::window_backdrop() {
+        return None;
+    }
+    let (path, opacity) = theme::backdrop()?;
+    Some(
+        div()
+            .debug_selector(|| "window-backdrop".to_owned())
+            .absolute()
+            .inset_0()
+            .overflow_hidden()
+            .bg(theme::frame_solid())
+            .child(
+                gpui::img(path)
+                    .size_full()
+                    .object_fit(gpui::ObjectFit::Cover)
+                    .opacity(opacity),
+            ),
+    )
 }
 
 const fn is_dark(appearance: WindowAppearance) -> bool {

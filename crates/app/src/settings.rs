@@ -898,8 +898,10 @@ pub(crate) struct Settings {
     pub(crate) material: Material,
     /// UI font name; empty means default.
     pub(crate) font: String,
-    /// Image drawn under the file list.
+    /// Image drawn under the workspace, or just the file list when opted out.
     pub(crate) background_image: Option<PathBuf>,
+    /// Extend the image across the sidebar, title bar and content, using one crop per window.
+    pub(crate) background_full_window: bool,
     /// Background image opacity in percent.
     pub(crate) background_opacity: u8,
     /// Interface scale in percent (80..=150), on top of the Windows DPI scale.
@@ -1158,6 +1160,7 @@ impl Default for Settings {
             hidden_sections: Vec::new(),
             font: String::new(),
             background_image: None,
+            background_full_window: true,
             background_opacity: 20,
             ui_scale: 100,
             sidebar_width: 0.,
